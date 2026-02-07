@@ -1,0 +1,26 @@
+# Binarios
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Binarios Go
+bin/
+dist/
+*.out
+
+# Cache Go
+/go/pkg/mod/
+/go/pkg/sum/
+*.test
+
+# IDEs
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+
+# Env
+.env

@@ -1,0 +1,10 @@
+{
+  "generalInfo": {
+    "title": "Sistema de Gestión de Documentos API",
+    "description": "API REST para gestión, validación y firma de documentos fiscales",
+    "version": "1.0.0",
+    "host": "localhost:5000",
+    "basePath": "/",
+    "schemes": ["http"]
+  }
+}

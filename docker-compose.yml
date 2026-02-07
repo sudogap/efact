@@ -1,0 +1,79 @@
+services:
+  mongodb:
+    image: mongo:7.0
+    container_name: mongodb
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_DATABASE: documents_db
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - microservices_network
+
+  rabbitmq:
+    image: rabbitmq:3.12-management
+    container_name: rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: admin
+      RABBITMQ_DEFAULT_PASS: admin123
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    networks:
+      - microservices_network
+    healthcheck:
+      test: rabbitmq-diagnostics -q ping
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  ms1:
+    build:
+      context: ./ms1
+      dockerfile: Dockerfile
+    container_name: ms1_documents
+    ports:
+      - "5000:5000"
+    environment:
+      MONGO_URI: mongodb://mongodb:27017
+      MONGO_DATABASE: documents_db
+      RABBITMQ_URI: amqp://admin:admin123@rabbitmq:5672/
+      SERVER_PORT: 5000
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      mongodb:
+        condition: service_started
+    networks:
+      - microservices_network
+    restart: unless-stopped
+
+  ms2:
+    build:
+      context: ./ms2
+      dockerfile: Dockerfile
+    container_name: ms2_validation
+    environment:
+      MONGO_URI: mongodb://mongodb:27017
+      MONGO_DATABASE: documents_db
+      RABBITMQ_URI: amqp://admin:admin123@rabbitmq:5672/
+      PRIVATE_KEY: MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC7VJTUt9Us8cKj
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      mongodb:
+        condition: service_started
+    networks:
+      - microservices_network
+    restart: unless-stopped
+
+networks:
+  microservices_network:
+    driver: bridge
+
+volumes:
+  mongo_data:
+  rabbitmq_data:
